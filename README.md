@@ -1,66 +1,44 @@
-# LoanLens — Retail Lending Intelligence
+# LoanLens · PS5 retail lending case study
 
-LoanLens learns a lender's historical pricing and estimates 12-month borrower default risk. It is an educational ML case study with two targets: regression (`interest_rate`) and binary classification (`default_12m`).
+LoanLens estimates the annual interest rate assigned by a lender and ranks applicants by the likelihood of a default within 12 months. These are educational models for a labeled case study. They are unsuitable for real loan decisions without additional validation.
 
-> Models are decision-support experiments, not credit decisions. Validate fairness, calibration, stability and applicable lending rules before real-world use.
+## Hand-in files
 
-## Dataset
-The Saarthi360 CSVs are downloaded when needed. Put files in `data/raw/` or run `python scripts/download_data.py`. Expected: train.csv, test.csv, sample_submission.csv.
+| File | Use |
+| --- | --- |
+| [loanlens_submission.csv](submissions/loanlens_submission.csv) | Upload this file to the prediction leaderboard. It follows the sample template and contains continuous default scores. |
+| [LoanLens.html](reports/LoanLens.html) | Open locally in a browser for the full analysis, results, charts, limitations and fairness review. No server or internet connection is needed. |
+| [LoanLens_PS5.zip](submissions/LoanLens_PS5.zip) | Hand in this archive if source and documentation are requested. It includes the report, CSV, aggregate tables, tests and source. |
+| [model_comparison.csv](artifacts/model_comparison.csv) | Inspect all 24 candidate results. |
 
-## Setup
-Python 3.10+ recommended.
-```bash
+Generated files are produced locally by the runner. The project ZIP omits the raw datasets, environment and fitted binaries. Extract the archive before running the code. A source checkout may need a full run to create the generated files.
+
+## Reproduce on Windows
+
+Use Python 3.12. Open PowerShell in the extracted folder containing `run.py`. For the original project location start with `Set-Location "$HOME\OneDrive\Desktop\LOANLENS"`.
+
+```powershell
 python -m venv .venv
-# Windows: .venv\Scripts\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-python scripts/download_data.py
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe run.py
 ```
 
-## Run
-```bash
-python scripts/run_eda.py
-python scripts/train_all.py
-python scripts/predict.py
-```
+On Linux or macOS replace `.\.venv\Scripts\python.exe` with `.venv/bin/python`. The runner uses the calling interpreter, runs the tests first and stops on errors. The pinned packages reflect the Python 3.12 environment used for the report. The neural networks use scikit-learn.
 
-## Structure
-```
-data/raw/                 # source CSVs (not committed)
-artifacts/                # fitted pipelines + metrics (not committed)
-reports/figures/          # EDA and evaluation plots
-submissions/
-src/loanlens/
-  features.py             # feature engineering
-  modeling.py             # preprocessing and model registry
-  evaluation.py           # metrics, CV and plots
-scripts/
-  download_data.py
-  run_eda.py
-  train_all.py
-  predict.py
-tests/
-```
+With an existing environment, just run the last command. For tests alone use `python -m unittest discover -s tests -v` in the environment. After the full run, `python scripts/predict.py` regenerates predictions using the two local model files. Load only trusted model files.
 
-## Workflow
-1. EDA: types, missingness, skew, outliers, pricing patterns and default imbalance.
-2. Features: FOIR, loan-to-income, credit-score bands and new-to-credit flag.
-3. Pipelines: imputation, scaling and one-hot encoding fitted inside each CV fold.
-4. Regression: Linear, Polynomial, Ridge, Lasso, Elastic Net, Tree, Bagging, Random Forest, AdaBoost, optional XGBoost and MLP.
-5. Classification: Logistic Regression and corresponding tree, ensemble, boosting and MLP families.
-6. Evaluation: 5-fold CV, holdout metrics, residuals, confusion matrix and ROC curve.
-7. Threshold analysis: compare missed-default cost with rejected-good-borrower cost.
-8. Fairness: compare selection rates, recall, false-positive rates and sample sizes by employment and city tier.
+## Data and model design
 
-## Leaderboard metric
-`Gini = max(0, 2 × ROC_AUC - 1)`
+The download script retrieves the public Saarthi360 PS5 data when files are absent. For offline use, save [train.csv](https://cdacmum.github.io/Saarthi360/datasets/hackml/loanlens/train.csv), [test.csv](https://cdacmum.github.io/Saarthi360/datasets/hackml/loanlens/test.csv) and [sample_submission.csv](https://cdacmum.github.io/Saarthi360/datasets/hackml/loanlens/sample_submission.csv) in `data/raw/`.
 
-`Score = 50 × max(0, R²) + 50 × Gini`
+- **EDA** covers missingness, default imbalance, skew, IQR outliers and pricing by credit band and purpose. Outliers are retained. Blank credit scores form the new-to-credit group.
+- **Features** exclude IDs and both labels. Loan-to-income uses annual income. Existing EMIs take values 0–5 and are assumed to be counts. Monthly payment amounts are unavailable. The proposed-loan EMI proxy uses a fixed 12% nominal annual scenario divided into monthly periods. Actual total fixed obligations to income (FOIR) cannot be recovered from counts. The compact logistic model uses principal-only monthly burden.
+- **Validation** uses one stratified 80/20 split with seed 42 and five development folds. The pipeline fits imputation, scaling and encoding inside each fold. Regression uses R² and classification uses ROC-AUC. The top CV means select the final estimators. The holdout is excluded from the selection code. Development CV is used for both tuning and ranking, so it is not an independent test.
+- **Model ladder** includes five linear families on raw and log rates, two logistic variants, tuned trees, bagging, forests, AdaBoost, XGBoost and early-stopped MLPs. AdaBoost uses staged validation with patience 20. XGBoost stops on fold validation with patience 30. The search records and diagnostic tables are in `artifacts/`.
+- **Threshold policy** uses development out-of-fold predictions and illustrative costs of five units per missed default and one per rejected non-defaulter. The cost and group audit uses separate holdout predictions at the chosen cutoff. The upload keeps continuous scores.
+- **Score** is 50 × max(0, R²) + 50 × max(0, 2 × ROC-AUC − 1). The supplied baseline is 74.5 and the target is 77.8. Local results are estimates. The organizer holds the test labels.
+- **Refit** uses all 4,000 labeled rows after selection. Predictions are matched back to 1,500 template IDs. The packager checks the output schema, numeric ranges, model counts, embedded charts and ZIP integrity.
 
-Challenge baseline: 74.5; checkpoint target: 77.8. Evaluate on CV/holdout, never tune against hidden test labels.
+## Script order
 
-## Important
-- Default is imbalanced (~10% positives): ROC-AUC is primary, but inspect recall, precision and confusion matrix.
-- Missing credit scores are preserved as `new_to_credit` before imputation.
-- Do not use post-origination or target-derived predictors.
-- The supplied test set has no labels. Use train holdout/CV for honest evaluation.
+`download_data.py` → `run_eda.py` → `train_all.py` → `predict.py` → `fairness_threshold.py` → `diagnostics.py` → `report.py` → `package.py`. All scripts live in `scripts/`. The top-level runner executes this sequence.

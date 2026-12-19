@@ -1,10 +1,11 @@
-pandas>=2.1
-numpy>=1.26
-scikit-learn>=1.4
-matplotlib>=3.8
-seaborn>=0.13
-joblib>=1.3
-requests>=2.31
-xgboost>=2.0
-jupyter>=1.0
-tensorflow>=2.15; platform_system != "Darwin" or platform_machine != "arm64"
+# Versions used for the PS5 report (Python 3.12)
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+xgboost==3.4.1
+matplotlib==3.11.2
+seaborn==0.13.2
+joblib==1.6.0
+requests==2.34.2
+threadpoolctl==3.8.0
+scipy==1.18.1

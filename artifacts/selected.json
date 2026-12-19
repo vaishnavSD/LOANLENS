@@ -1,0 +1,4 @@
+{
+  "regression": "XGBoost",
+  "classification": "Logistic_compact"
+}

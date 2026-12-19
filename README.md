@@ -2,6 +2,12 @@
 
 LoanLens estimates the annual interest rate assigned by a lender and ranks applicants by the likelihood of a default within 12 months. These are educational models for a labeled case study. They are unsuitable for real loan decisions without additional validation.
 
+## Judges and step proofs
+
+[Step evidence](PROOFS.md) · [Demo slides](reports/LoanLens_Demo.pdf) · [Model card](MODEL_CARD.md) · [Prediction app](app.py)
+
+Use Python 3.12. After installing dependencies, regenerate the training results, plots, slides and CSV with `python run.py`. Launch the demo with `python -m streamlit run app.py`. The included pipelines were fitted locally using only the case study training CSV. The challenger is a separate experiment and is not used by the app.
+
 ## Hand-in files
 
 | File | Use |
@@ -11,7 +17,7 @@ LoanLens estimates the annual interest rate assigned by a lender and ranks appli
 | [LoanLens_PS5.zip](submissions/LoanLens_PS5.zip) | Hand in this archive if source and documentation are requested. It includes the report, CSV, aggregate tables, tests and source. |
 | [model_comparison.csv](artifacts/model_comparison.csv) | Inspect all 24 candidate results. |
 
-Generated files are produced locally by the runner. The project ZIP omits the raw datasets, environment and fitted binaries. Extract the archive before running the code. A source checkout may need a full run to create the generated files.
+Generated files are produced locally by the runner. The project ZIP omits the raw datasets and local environment. Extract the archive before running the code. A source checkout may need a full run to create the generated files.
 
 ## Reproduce on Windows
 
@@ -41,4 +47,4 @@ The download script retrieves the public Saarthi360 PS5 data when files are abse
 
 ## Script order
 
-`download_data.py` → `run_eda.py` → `train_all.py` → `predict.py` → `fairness_threshold.py` → `diagnostics.py` → `report.py` → `package.py`. All scripts live in `scripts/`. The top-level runner executes this sequence.
+`download_data.py` → `run_eda.py` → `train_all.py` → `predict.py` → `fairness_threshold.py` → `diagnostics.py` → `report.py` → `slides.py` → `package.py`. All scripts live in `scripts/`. The top-level runner executes this sequence.

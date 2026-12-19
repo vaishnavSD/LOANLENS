@@ -1,0 +1,19 @@
+{
+  "winners": {
+    "regression": "capped",
+    "classification": "blend"
+  },
+  "holdout": {
+    "original": {
+      "R2": 0.9600133895874023,
+      "AUC": 0.7806662405000356,
+      "combined": 76.06729352937369
+    },
+    "challenger": {
+      "R2": 0.9632340113263023,
+      "AUC": 0.7848391220967399,
+      "combined": 76.64561277598911
+    }
+  },
+  "sha256": "577ddc2ab99e3572baac1450a4beb82470e6b1ae5f947287a445ee73dff96e0e"
+}

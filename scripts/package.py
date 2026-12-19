@@ -45,6 +45,11 @@ for name in ["bands", "credit_history", "eda_numeric", "model_comparison", "tuni
     files.append(a / (name + ".csv"))
 if chosen["classification"].startswith("Logistic"):
     files.append(a / "selected_coefficients.csv")
+files.extend(root / name for name in ["app.py", "PROOFS.md", "MODEL_CARD.md", "LoanLens_EDA.ipynb",
+                                     "reports/LoanLens_Demo.pdf", "artifacts/best_regression.joblib",
+                                     "artifacts/best_classification.joblib"])
+files.extend(root / path for path in re.findall(r"\((reports/figures/[^)]+\.png)\)",
+                                              (root / "PROOFS.md").read_text(encoding="utf-8")))
 archive = out / "LoanLens_PS5.zip"
 with ZipFile(archive, "w", compression=ZIP_DEFLATED) as bundle:
     for file in files:

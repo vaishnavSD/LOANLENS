@@ -1,0 +1,7 @@
+feature,log_odds
+credit_score,-0.5977576830710848
+new_to_credit,0.1890898980850414
+past_delinquencies,0.3281122615347238
+credit_utilisation_pct,0.2725373004908089
+principal_burden,0.884658795456029
+owns_house,-0.20461528761858302

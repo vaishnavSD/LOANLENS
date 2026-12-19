@@ -1,0 +1,23 @@
+task,model,parameters,mean,std,selected
+regression,DecisionTree,"{""max_depth"": 2}",0.5904398076078821,0.016094353949347464,False
+regression,DecisionTree,"{""max_depth"": 3}",0.6858433511373347,0.014750195384589776,False
+regression,DecisionTree,"{""max_depth"": 4}",0.7643713112511767,0.013265180459735532,False
+regression,DecisionTree,"{""max_depth"": 5}",0.8091887574901842,0.012884085010016463,False
+regression,DecisionTree,"{""max_depth"": 7}",0.9253307254597629,0.00255721130068502,False
+regression,DecisionTree,"{""max_depth"": 10}",0.9309601778128294,0.0029049923647547124,True
+regression,AdaBoost,"{""learning_rate"": 0.03, ""n_estimators"": 146}",0.7462167972533951,0.013439564623736413,False
+regression,AdaBoost,"{""learning_rate"": 0.15, ""n_estimators"": 80}",0.7664340668301183,0.009736793671420515,True
+regression,XGBoost,"{""max_depth"": 2, ""n_estimators"": 500}",0.9502468585968018,0.0014807944721276353,False
+regression,XGBoost,"{""max_depth"": 3, ""n_estimators"": 497}",0.9566740274429322,0.0010900761504585407,True
+regression,XGBoost,"{""max_depth"": 5, ""n_estimators"": 266}",0.9551171064376831,0.0015817742747265679,False
+classification,DecisionTree,"{""max_depth"": 2}",0.6961641362861595,0.019423704413086496,False
+classification,DecisionTree,"{""max_depth"": 3}",0.7208206113902736,0.03715042290240184,True
+classification,DecisionTree,"{""max_depth"": 4}",0.7193719511971756,0.02473197866250267,False
+classification,DecisionTree,"{""max_depth"": 5}",0.7113804380360159,0.022099871790226867,False
+classification,DecisionTree,"{""max_depth"": 7}",0.6934168698156598,0.021592871153810866,False
+classification,DecisionTree,"{""max_depth"": 10}",0.6651181188912193,0.04143425313507664,False
+classification,AdaBoost,"{""learning_rate"": 0.03, ""n_estimators"": 150}",0.7561243579973038,0.017975142023241467,False
+classification,AdaBoost,"{""learning_rate"": 0.15, ""n_estimators"": 103}",0.7661629474089103,0.017411341879590033,True
+classification,XGBoost,"{""max_depth"": 2, ""n_estimators"": 65}",0.7807481440435667,0.0195403667963179,False
+classification,XGBoost,"{""max_depth"": 3, ""n_estimators"": 61}",0.7822636440376112,0.019389787699357404,True
+classification,XGBoost,"{""max_depth"": 5, ""n_estimators"": 25}",0.7812623951730024,0.019956586609391706,False

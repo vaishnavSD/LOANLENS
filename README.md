@@ -8,6 +8,41 @@ LoanLens estimates the annual interest rate assigned by a lender and ranks appli
 
 Use Python 3.12. After installing dependencies, regenerate the training results, plots, slides and CSV with `python run.py`. Launch the demo with `python -m streamlit run app.py`. The included pipelines were fitted locally using only the case study training CSV. The challenger is a separate experiment and is not used by the app.
 
+## Step 5 — Boosting with AdaBoost and XGBoost
+
+[artifacts/tuning.csv](artifacts/tuning.csv) contains the five-fold grid search results.
+[Model definitions](src/loanlens/modeling.py#L40-L71) · [Training and early stopping](scripts/train_all.py#L38-L71) · [Grid selection and refitting](scripts/train_all.py#L74-L126) · [Fixed-round comparison](artifacts/model_comparison.csv)
+
+We trained AdaBoostRegressor and XGBRegressor for `interest_rate`, and AdaBoostClassifier and XGBClassifier for `default_12m`. Each candidate uses the same five development folds per task, stratified for classification. The preprocessing pipeline fits on each training fold. The 800-row holdout stays outside the search.
+
+| Selected model | Target | Grid winner | Rounds | Search mean ± SD |
+|---|---|---|---:|---|
+| AdaBoostRegressor | interest_rate | learning rate 0.15 | 80 | R² 0.7664 ± 0.0097 |
+| AdaBoostClassifier | default_12m | learning rate 0.15 | 103 | AUC 0.7662 ± 0.0174 |
+| XGBRegressor | interest_rate | depth 3 | 497 | R² 0.9567 ± 0.0011 |
+| XGBClassifier | default_12m | depth 3 | 61 | AUC 0.7823 ± 0.0194 |
+
+**AdaBoost** tested learning rates 0.03 and 0.15 with up to 150 rounds. The initial fit builds the sequence of estimators. We evaluate staged predictions and stop searching after 20 rounds without improvement in the mean validation score. The final fit uses the selected number of estimators.
+
+```python
+# scripts/train_all.py — boost_search, AdaBoost branch
+model.set_params(learning_rate=value)
+model.fit(train, y.iloc[a])
+preds = model.staged_predict_proba(valid) if classification else model.staged_predict(valid)
+stages.append((y.iloc[b], preds))
+```
+
+**XGBoost** tested depths 2, 3 and 5 with up to 500 rounds. Each fold monitors validation RMSE or AUC and uses 30-round early stopping. We take the median best round count for refitting. The comparison table evaluates that fixed count, so its CV scores can differ from the fold-specific search scores above.
+
+```python
+# scripts/train_all.py — boost_search, XGBoost branch
+model.set_params(max_depth=value, early_stopping_rounds=30)
+model.fit(train, y.iloc[a], eval_set=[(valid, y.iloc[b])], verbose=False)
+rounds.append(model.best_iteration + 1)
+```
+
+Run `python run.py` to regenerate the CSV. Filter the model column to AdaBoost or XGBoost and selected to True to find the four rows above.
+
 ## Hand-in files
 
 | File | Use |
